@@ -1,0 +1,470 @@
+{
+ "_note": "Paramètres du test aquarelle (2 cases du chapitre 2). Extraits de 04_aquarelle/watercolor.py, qui les relit au démarrage. Couleurs en hexadécimal, « pigment » avant éclaircissement. Coordonnées des polygones en fractions de la largeur et de la hauteur de la case (0 à 1). Les numéros de zones (labels) dépendent de la segmentation « bille roulante » de chaque encrage : pour une nouvelle case, produire la carte des zones avec 04_aquarelle/wc/labelmap.py.",
+ "palette": {
+  "taiwo_skin": "6e4630",
+  "taiwo_hair": "221d22",
+  "sacha_skin": "b07a52",
+  "sacha_hair": "2c2428",
+  "sacha_hoodie": "a49cae",
+  "taiwo_top": "3c4370",
+  "star": "f2c23a",
+  "bronze": "b07a3a",
+  "pants": "3a3a46",
+  "shoe": "f1ece2",
+  "sole": "d8cfbf",
+  "wall": "d9b48c",
+  "floor": "c79d74",
+  "night": "2b3766",
+  "moon": "f3e3a8"
+ },
+ "eclaircissement": {
+  "bg": 0.0,
+  "wall": 0.25,
+  "floor": 0.25,
+  "night": 0.05,
+  "taiwo_hair": 0.12,
+  "sacha_hair": 0.12,
+  "taiwo_skin": 0.18,
+  "sacha_skin": 0.22,
+  "sacha_hoodie": 0.25,
+  "taiwo_top": 0.18,
+  "star": 0.0,
+  "bronze": 0.2,
+  "pants": 0.15,
+  "shoe": 0.1,
+  "sole": 0.1
+ },
+ "effets": {
+  "taille_travail_px": 2000,
+  "wash": 0.16,
+  "edge_w": 0.012,
+  "edge_amp": 0.16,
+  "shadow": 0.14,
+  "hl": 0.2,
+  "bleed": 0.006,
+  "blush_couleur": "e58a8a",
+  "blush_force": 0.45,
+  "granulation": "0.955 + 0.045 * bruit",
+  "papier": "0.975 + 0.025 * bruit",
+  "teinte_papier": [
+   1.0,
+   0.995,
+   0.985
+  ],
+  "trait": {
+   "couleur": [
+    38,
+    34,
+    36
+   ],
+   "opacite": 0.92
+  }
+ },
+ "fonds": {
+  "prison": {
+   "haut": "f6ecdc",
+   "bas": "e2c39c",
+   "description": "dégradé vertical clair -> ocre chaud"
+  },
+  "closeup": {
+   "base": "fbf7ef",
+   "halo_dore": "f6d98a",
+   "halo_centre": [
+    0.5,
+    0.8
+   ],
+   "coins_froids": "dfe6ee"
+  }
+ },
+ "cases": {
+  "c36": {
+   "src": "ep2_36_closeup_simple.png",
+   "out": "ep2_36_aquarelle.png",
+   "ball": 10,
+   "labels": {
+    "1": "bg",
+    "3": "taiwo_hair",
+    "6": "sacha_hair",
+    "9": "taiwo_skin",
+    "17": "taiwo_skin",
+    "19": "sacha_skin",
+    "32": "taiwo_top",
+    "33": "taiwo_top",
+    "34": "sacha_hoodie",
+    "35": "taiwo_skin",
+    "37": "sacha_skin",
+    "38": "bg",
+    "41": "sacha_hoodie",
+    "42": "taiwo_top"
+   },
+   "polys": {
+    "taiwo_hair": [
+     [
+      [
+       0.176,
+       0.08
+      ],
+      [
+       0.19,
+       0.058
+      ],
+      [
+       0.214,
+       0.044
+      ],
+      [
+       0.238,
+       0.03
+      ],
+      [
+       0.262,
+       0.032
+      ],
+      [
+       0.283,
+       0.046
+      ],
+      [
+       0.3,
+       0.064
+      ],
+      [
+       0.292,
+       0.076
+      ],
+      [
+       0.282,
+       0.082
+      ],
+      [
+       0.274,
+       0.088
+      ],
+      [
+       0.267,
+       0.1
+      ],
+      [
+       0.261,
+       0.112
+      ],
+      [
+       0.259,
+       0.125
+      ],
+      [
+       0.257,
+       0.14
+      ],
+      [
+       0.258,
+       0.155
+      ],
+      [
+       0.254,
+       0.165
+      ],
+      [
+       0.25,
+       0.175
+      ],
+      [
+       0.246,
+       0.185
+      ],
+      [
+       0.244,
+       0.195
+      ],
+      [
+       0.242,
+       0.21
+      ],
+      [
+       0.241,
+       0.225
+      ],
+      [
+       0.241,
+       0.24
+      ],
+      [
+       0.242,
+       0.252
+      ],
+      [
+       0.244,
+       0.265
+      ],
+      [
+       0.246,
+       0.278
+      ],
+      [
+       0.248,
+       0.29
+      ],
+      [
+       0.251,
+       0.3
+      ],
+      [
+       0.254,
+       0.312
+      ],
+      [
+       0.257,
+       0.325
+      ],
+      [
+       0.259,
+       0.338
+      ],
+      [
+       0.26,
+       0.35
+      ],
+      [
+       0.258,
+       0.362
+      ],
+      [
+       0.255,
+       0.372
+      ],
+      [
+       0.251,
+       0.382
+      ],
+      [
+       0.244,
+       0.392
+      ],
+      [
+       0.234,
+       0.4
+      ],
+      [
+       0.205,
+       0.404
+      ],
+      [
+       0.18,
+       0.4
+      ],
+      [
+       0.158,
+       0.388
+      ],
+      [
+       0.15,
+       0.372
+      ],
+      [
+       0.15,
+       0.345
+      ],
+      [
+       0.156,
+       0.315
+      ],
+      [
+       0.162,
+       0.296
+      ],
+      [
+       0.15,
+       0.3
+      ],
+      [
+       0.138,
+       0.312
+      ],
+      [
+       0.126,
+       0.318
+      ],
+      [
+       0.12,
+       0.3
+      ],
+      [
+       0.121,
+       0.276
+      ],
+      [
+       0.126,
+       0.256
+      ],
+      [
+       0.134,
+       0.242
+      ],
+      [
+       0.143,
+       0.23
+      ],
+      [
+       0.15,
+       0.222
+      ],
+      [
+       0.14,
+       0.204
+      ],
+      [
+       0.13,
+       0.192
+      ],
+      [
+       0.122,
+       0.184
+      ],
+      [
+       0.128,
+       0.172
+      ],
+      [
+       0.14,
+       0.16
+      ],
+      [
+       0.15,
+       0.146
+      ],
+      [
+       0.158,
+       0.132
+      ],
+      [
+       0.164,
+       0.116
+      ],
+      [
+       0.172,
+       0.096
+      ]
+     ]
+    ]
+   },
+   "bg": "closeup",
+   "blush": [
+    [
+     0.665,
+     0.435
+    ]
+   ]
+  },
+  "c02": {
+   "src": "ep2_02_prison_simple.png",
+   "out": "ep2_02_aquarelle.png",
+   "ball": 6,
+   "labels": {
+    "1": "wall",
+    "128": "floor",
+    "2": "night",
+    "4": "wall",
+    "60": "wall",
+    "11": "sacha_hair",
+    "35": "sacha_hair",
+    "46": "sacha_skin",
+    "104": "sacha_skin",
+    "103": "sacha_hoodie",
+    "105": "sacha_hoodie",
+    "106": "sacha_hoodie",
+    "108": "sacha_hoodie",
+    "110": "bronze",
+    "112": "bronze",
+    "107": "bronze",
+    "119": "sacha_skin",
+    "111": "sacha_skin",
+    "118": "pants",
+    "122": "pants",
+    "129": "sacha_skin",
+    "135": "sacha_skin",
+    "138": "sacha_skin",
+    "131": "shoe",
+    "140": "shoe",
+    "142": "sole",
+    "143": "sole"
+   },
+   "polys": {},
+   "compfill": {
+    "sacha_hair_bg": {
+     "r": 4,
+     "sel": [
+      [
+       [
+        0.15,
+        0.3
+       ],
+       [
+        0.15,
+        0.2
+       ],
+       [
+        0.2,
+        0.17
+       ],
+       [
+        0.26,
+        0.14
+       ],
+       [
+        0.34,
+        0.128
+       ],
+       [
+        0.42,
+        0.14
+       ],
+       [
+        0.48,
+        0.17
+       ],
+       [
+        0.52,
+        0.22
+       ],
+       [
+        0.51,
+        0.27
+       ],
+       [
+        0.44,
+        0.262
+       ],
+       [
+        0.36,
+        0.27
+       ],
+       [
+        0.29,
+        0.275
+       ],
+       [
+        0.28,
+        0.33
+       ],
+       [
+        0.2,
+        0.325
+       ]
+      ]
+     ]
+    }
+   },
+   "bg": "prison",
+   "blush": [
+    [
+     0.31,
+     0.335
+    ],
+    [
+     0.455,
+     0.335
+    ]
+   ]
+  }
+ }
+}

@@ -1,0 +1,7 @@
+Pillow>=10
+numpy>=1.24
+opencv-python-headless>=4.8
+scipy>=1.10
+img2pdf>=0.5
+# Upscale 4x Real-ESRGAN (02_upscale_nb/esr.py). Version CPU suffisante.
+torch>=2.0

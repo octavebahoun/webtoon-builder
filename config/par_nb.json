@@ -1,0 +1,68 @@
+{
+"q01": {
+"stars": 170,
+"sopen": false,
+"smin": 30,
+"sclose": 4
+},
+"q03": {
+"stars": 170,
+"sopen": false,
+"smin": 30,
+"sclose": 4
+},
+"q36": {
+"stars": true
+},
+"q41": {
+"stars": 170,
+"sopen": false,
+"smin": 30,
+"sclose": 4
+},
+"q47": {
+"stars": 170,
+"sopen": false,
+"smin": 30,
+"sclose": 4
+},
+"cover_art_v2": {
+"stars": 170,
+"sopen": false,
+"smin": 30,
+"sclose": 4
+},
+"q10": {
+"stars": true,
+"dark": true,
+"th_t": 18,
+"minarea": 200,
+"sopen": false
+},
+"q35": {
+"stars": 170,
+"sopen": false,
+"smin": 30,
+"sclose": 4
+},
+"q05": {
+"dark": true,
+"th_t": 18,
+"minarea": 80
+},
+"q45": {
+"dark": true,
+"th_t": 18,
+"minarea": 80
+},
+"q08": {
+"dark": true,
+"th_t": 18,
+"minarea": 80
+},
+"q14": {
+"dark": true,
+"th_t": 18,
+"minarea": 80
+}
+}

@@ -1,0 +1,35 @@
+# Images et documents (le dépôt ne contient que du code et des notes)
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.tif
+*.tiff
+*.pdf
+*.zip
+*.npy
+
+# Poids de modèles
+*.pth
+*.pt
+*.onnx
+models/
+
+# Données de travail et sorties
+data/
+out/
+output/
+
+# Environnements Python et caches
+venv/
+.venv/
+env/
+__pycache__/
+*.pyc
+
+# Secrets
+.env
+.env.*
+*.pem
+*.key
