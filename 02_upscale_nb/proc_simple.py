@@ -6,12 +6,13 @@ from scipy import ndimage as ndi
 Image.MAX_IMAGE_PIXELS=None
 torch.set_num_threads(int(os.environ.get('NT','8')))
 T=12
+MAXIN=int(os.environ.get('MAXIN','0'))
 MAP=os.environ.get('MAP','map.txt')
 items=[l.split() for l in open(MAP) if l.strip()]
 OUT_DIR=os.environ.get('OUT_DIR',chemins.LINEART); os.makedirs(OUT_DIR,exist_ok=True)
 GEN_COPY=os.path.join(OUT_DIR,'_gen'); os.makedirs(GEN_COPY,exist_ok=True)
 if len(sys.argv)>1: items=[i for i in items if i[0] in sys.argv[1:]]
-m=esr.load('anime6B')
+m=esr.load(os.environ.get('ESR_MODEL','anime6B'))  # ESR_MODEL=animevideov3 : modèle compact, ~8x plus rapide
 def orig(n): return Image.open(dict(items)[n]).size  # même rapport que l'image générée
 for n,p in items:
     out=os.path.join(OUT_DIR,f'{n}_simple.png')
@@ -31,6 +32,9 @@ for n,p in items:
             if r<0.6 or n=='q43': c=np.convolve(prof,np.ones(w),'valid'); x=int(np.argmax(c))
             else: x=(W-w)//2
             im=im.crop((x,0,x+w,H))
+    # MAXIN : réduit l'image générée avant l'upscale 4x (temps de calcul ÷4 environ si MAXIN=768 pour ~1200 px)
+    if MAXIN and max(im.size)>MAXIN:
+        s=MAXIN/max(im.size); im=im.resize((round(im.width*s),round(im.height*s)),Image.LANCZOS)
     u=esr.upscale(m,im)
     g=np.asarray(u.convert('L'),dtype=np.float32)
     bg=ndi.gaussian_filter(ndi.maximum_filter(g,size=61),20)

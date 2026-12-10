@@ -9,7 +9,7 @@ Le guide complet (historique, choix artistiques, mode d'emploi de A à Z) est da
 
 | Étape | Dossier | Entrée | Sortie |
 |---|---|---|---|
-| 1. Trait de départ | `01_trait/`, `prompts/` | script de la case + fiche personnage | image générée (outil de génération intégré de l'assistant, pas de code) |
+| 1. Trait de départ | `01_trait/`, `prompts/` | script de la case + fiche personnage | image générée par nano-banana sur Vertex AI (`generer.py`, `generer_cases.py`) |
 | 2. Upscale + noir et blanc pur | `02_upscale_nb/` | image générée | encrage 1-bit 300 DPI |
 | 3a. Coloriage en aplats | `03_coloriage_aplat/` | encrage + case couleur v2 d'origine | case en aplats |
 | 3b. Aquarelle | `04_aquarelle/`, `config/couleurs_ep2_test.json` | encrage simple + réglages par case | case aquarelle |
@@ -53,6 +53,32 @@ python 05_lettrage_export/thumbs.py                    # miniatures de série 10
 python 05_lettrage_export/export_webtoon.py --slices data/export/ch1 --episode 1 \
     --out data/export/upload_ep1 --cover data/export/miniatures/thumb_square_1080.jpg
 ```
+
+## Chaîne automatique par chapitre (Vertex AI)
+
+Pour un nouveau chapitre : tout part d'un **storyboard** Python (`data/<histoire>/chN/storyboard.py`, ignoré
+par git avec le texte de l'histoire) qui décrit chaque case (`case(...)` : format, personnages, scène, bulles)
+et d'une **bible** (`data/<histoire>/bible.py` : style, personnages, tenues, palette). Le trait est généré par
+nano-banana (Gemini 2.5 Flash Image) sur Vertex AI : `gcloud auth login`, projet = `GCP_PROJECT` ou celui de
+gcloud. En cas de quota (429), l'outil passe d'une région à l'autre (`VERTEX_LOCATIONS`).
+
+```bash
+S=data/<histoire>/ch1/storyboard.py; D=data/<histoire>/ch1
+python 01_trait/generer_cases.py $S $D/gen [c01 c02 ...]     # trait de chaque case (cadre dessiné retiré)
+python 01_trait/recadrer.py $D/gen/c10.png --cadre --marges  # à la main si un cadre ou des marges restent
+cd $D && MAP=map.txt OUT_DIR=lineart ESR_MODEL=animevideov3 python ../../../02_upscale_nb/proc_simple.py; cd -
+                                                             # map.txt : une ligne « c01 gen/c01.png » par case
+python 04_aquarelle/guides.py $S $D [c01 ...]                # guide de couleurs à plat, calé sur le trait
+python 04_aquarelle/auto.py $S $D [c01 ...]                  # aquarelle : zones + guide + palette de la bible
+python 04_aquarelle/zones.py $S $D c08 --pts 0.45,0.29       # viser une correction (pts) avant de la noter
+python 05_lettrage_export/montage.py $S $D/aquarelle $D/export ch1   # bulles, légendes, tranches 800 px
+python 05_lettrage_export/export_webtoon.py --slices $D/export/ch1 --episode 1 --out $D/export/upload_ep1
+```
+
+Les corrections de couleur se notent dans le storyboard avec `corriger('c08', pts=[((x, y), 'matière')])`
+(coordonnées en fractions, matière = clé de la palette ou `bg` pour le lavis de fond). Points d'attention :
+préciser la tenue des personnages dans chaque case (le générateur ne la garde pas d'une case à l'autre),
+vérifier les cheveux dans les guides, et orienter chaque bulle vers la personne qui parle dans le texte.
 
 ## Limites connues
 - **Fentes blanches dans les cheveux** : les mèches dessinées en traits ouverts ne forment pas de zones

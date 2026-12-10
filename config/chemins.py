@@ -27,5 +27,12 @@ COLOR     = _p('COLOR',     os.path.join(DATA, 'color'))
 AQUARELLE = _p('AQUARELLE', os.path.join(DATA, 'aquarelle'))
 EXPORT    = _p('EXPORT',    os.path.join(DATA, 'export'))
 MODELS    = _p('ESR_WEIGHTS', os.path.join(ROOT, 'models'))
-FONTS     = _p('FONTS_DIR', '/usr/share/fonts/truetype/sand-box/google')
+def _polices():
+    for d in (os.environ.get('FONTS_DIR'), '/usr/share/fonts/truetype/sand-box/google',
+              os.path.expanduser('~/.local/share/fonts/google')):
+        if d and os.path.isdir(d):
+            return d
+    return os.environ.get('FONTS_DIR', '/usr/share/fonts/truetype/sand-box/google')
+
+FONTS     = _polices()   # polices Google (Mali, Caveat Brush, Cinzel, Baloo 2) : FONTS_DIR ou ~/.local/share/fonts/google
 CONFIG    = HERE
