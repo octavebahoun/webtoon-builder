@@ -64,6 +64,8 @@ def fond(kind, H, W, S):
         img = hexc('fff5df') * (1 - g) + hexc('fdfaf3') * g
         d = np.clip(1 - np.hypot((xx - 0.1 * W) / (0.9 * W), (yy - 0.05 * H) / (0.9 * H)), 0, 1)[..., None] ** 1.5
         img = img * (1 - 0.25 * d) + hexc('fde3a0') * 0.25 * d
+    elif kind == 'froid':
+        img = hexc('e6eaf0') * (1 - g) + hexc('d4dbe4') * g
     elif kind == 'souvenir':
         img = hexc('f6eddf') * (1 - g) + hexc('efe3cf') * g
     elif kind == 'halo':
@@ -77,10 +79,13 @@ def fond(kind, H, W, S):
     return img * (1 - 0.03 * WC.noise(H, W, S / 6, 11)[..., None])
 
 
-TEINTES = {'nuit': (0.97, 0.98, 1.0), 'matin': (1.01, 1.0, 0.98), 'souvenir': (1.02, 0.99, 0.94), 'halo': (1.01, 1.0, 0.98)}
+TEINTES = {'nuit': (0.97, 0.98, 1.0), 'matin': (1.01, 1.0, 0.98), 'souvenir': (1.02, 0.99, 0.94), 'halo': (1.01, 1.0, 0.98),
+           'froid': (0.97, 0.985, 1.01)}
+DESATURE = {'souvenir': 0.3, 'froid': 0.2}   # part de gris mêlée aux couleurs
 
 
-def peindre(c, D, palette, tune):
+def matieres(c, D, palette, tune):
+    """Encrage + guide -> zones et matière de chaque pixel (palette, corrections pts/polys). Sert à tous les rendus."""
     nom = c['id']
     L = load(os.path.join(D, 'lineart', nom + '_simple.png'), tune.get('size', 2000))
     H, W = L.shape; S = max(H, W)
@@ -103,7 +108,8 @@ def peindre(c, D, palette, tune):
     area = np.bincount(lab.ravel(), minlength=n)
     bord = np.zeros(n, bool); bord[np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))] = True
     # ---- matières : palette de l'histoire, blanc, fond, ou couleur propre ----
-    pkeys = list(palette); plab = to_lab(np.array([hexc(palette[k][0]) for k in pkeys]))
+    pkeys = [k for k in palette if k in c.get('snap', palette)]   # snap : couleurs permises dans cette case
+    plab = to_lab(np.array([hexc(palette[k][0]) for k in pkeys]))
     mats = ['bg', 'blanc']; pig = [np.array([255, 255, 255], np.float32), np.array([247, 244, 237], np.float32)]
     light = [0.0, 0.0]; zmat = np.zeros(n, np.int32); seuil = tune.get('accroche', 20.0)
     def mat_id(key, col, lt):
@@ -138,6 +144,13 @@ def peindre(c, D, palette, tune):
     pig = np.array(pig); light = np.array(light)
     pigl = pig * (1 - light[:, None]) + 255 * light[:, None]
     isbg = M == 0
+    return dict(nom=nom, L=L, H=H, W=W, S=S, lab=lab, n=n, M=M, mats=mats, pig=pig, light=light, pigl=pigl,
+                isbg=isbg, cc=cc)
+
+
+def aquarelle(r, c, tune):
+    """Rendu aquarelle à partir des matières (voir matieres()). Renvoie l'image RGB uint8."""
+    L, H, W, S, M, mats, pigl, isbg = (r[k] for k in ('L', 'H', 'W', 'S', 'M', 'mats', 'pigl', 'isbg'))
     img = pigl[M]; img[isbg] = fond(c.get('fond', 'papier'), H, W, S)[isbg]
     # ---- lavis irrégulier + variation de saturation ----
     wash = 0.6 * WC.noise(H, W, S / 9, 1) + 0.4 * WC.noise(H, W, S / 22, 2)
@@ -197,8 +210,9 @@ def peindre(c, D, palette, tune):
     # ---- teinte d'ambiance ----
     t = TEINTES.get(c.get('fond', 'papier'))
     if t:
-        if c.get('fond') == 'souvenir':
-            gris = img.mean(2, keepdims=True); img = img * 0.7 + gris * 0.3
+        k = DESATURE.get(c.get('fond'), 0)
+        if k:
+            gris = img.mean(2, keepdims=True); img = img * (1 - k) + gris * k
         img = img * np.array(t, np.float32)
     # ---- granulation + papier ----
     img = img * (0.955 + 0.045 * WC.noise(H, W, S / 350, 7))[..., None] * (0.975 + 0.025 * WC.noise(H, W, S / 120, 8))[..., None]
@@ -206,7 +220,13 @@ def peindre(c, D, palette, tune):
     # ---- trait remis par-dessus, adouci en gris très foncé ----
     a = np.clip(cv2.GaussianBlur(L.astype(np.float32), (0, 0), S / 2500), 0, 1)[..., None] * 0.92
     img = img * (1 - a) + np.array([38, 34, 36], np.float32) * a
-    out = np.clip(img, 0, 255).astype(np.uint8)
+    return np.clip(img, 0, 255).astype(np.uint8)
+
+
+def peindre(c, D, palette, tune):
+    r = matieres(c, D, palette, tune)
+    out = aquarelle(r, c, tune)
+    nom, L, H, W, n, M, mats, pigl, cc = (r[k] for k in ('nom', 'L', 'H', 'W', 'n', 'M', 'mats', 'pigl', 'cc'))
     os.makedirs(os.path.join(D, 'aquarelle', '_controle'), exist_ok=True)
     Image.fromarray(out).save(os.path.join(D, 'aquarelle', nom + '_aquarelle.png'))
     plat = pigl[M].astype(np.uint8); plat[L] = 0
@@ -222,4 +242,5 @@ if __name__ == '__main__':
         if ids and c['id'] not in ids: continue
         if not (os.path.exists(os.path.join(D, 'lineart', c['id'] + '_simple.png')) and os.path.exists(os.path.join(D, 'guide', c['id'] + '.png'))):
             continue
+        if hasattr(sb, 'palette_case'): c['snap'] = sb.palette_case(c)
         peindre(c, D, palette, tune)

@@ -80,6 +80,33 @@ Les corrections de couleur se notent dans le storyboard avec `corriger('c08', pt
 préciser la tenue des personnages dans chaque case (le générateur ne la garde pas d'une case à l'autre),
 vérifier les cheveux dans les guides, et orienter chaque bulle vers la personne qui parle dans le texte.
 
+### Styles de rendu (vocabulaire)
+
+Un style = le **type de trait** demandé à l'IA (noir et blanc, formes fermées) + le **rendu couleur peint par
+notre code**. L'IA ne colorie jamais l'image finale : elle fournit seulement le trait et le guide de couleurs à plat.
+Le vocabulaire est dans `config/styles.py` (texte du trait à mettre dans la bible, note de rendu, suffixe).
+
+| Style | Trait demandé | Rendu peint par le code |
+|---|---|---|
+| `aquarelle` | coloriage très simple | aquarelle douce, lavis d'ambiance par case (`auto.py`) |
+| `coreen` | webtoon numérique net, mèches franches | aplats, ombres franches (cel), reflets brillants, joues rosées, lumière de contour, fond d'ambiance ou `fond='neon'` |
+| `encre` | encre au pinceau, traits libres | aquarelle poussée, palette chaude limitée, taches et éclaboussures, bas fondu dans le papier |
+
+`semi` (semi-réaliste) et `realiste` (peinture sans trait) existent aussi, en essai. Le volume vient de la forme des
+zones : chaque zone est « gonflée » selon sa distance au bord, puis éclairée depuis le haut à gauche.
+
+```bash
+# bible : STYLE = STYLES['coreen']['trait'] ; storyboard : RENDU = 'coreen' (une case peut avoir rendu=...)
+python 01_trait/aplats.py $D/gen/c05.png               # si l'IA a grisé des aplats : ne garder que les lignes
+python 04_aquarelle/rendus.py $S $D [c01 ...]           # écrit $D/rendu/<id>_<style>.png
+python 05_lettrage_export/montage.py $S $D/rendu $D/export ch1 _coreen.png
+```
+
+Réglages par case dans le storyboard (avec `corriger`) : `joues=[(x, y, r)]` (rougeurs, en fractions),
+`lumiere=(lx, ly, lz)`, `fond` (ambiance), `taches=0` et `fondu_bas=False` pour l'encre. Une matière `cou`
+(couleur de la peau, posée avec `pts`) reçoit l'ombre du menton. Les contours ouverts (fréquents à l'encre) se
+complètent avec `polys`.
+
 ## Limites connues
 - **Fentes blanches dans les cheveux** : les mèches dessinées en traits ouverts ne forment pas de zones
   fermées, la couleur ne les remplit pas. On les couvre avec des masques polygones réglés à la main
