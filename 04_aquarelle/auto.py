@@ -66,6 +66,8 @@ def fond(kind, H, W, S):
         img = img * (1 - 0.25 * d) + hexc('fde3a0') * 0.25 * d
     elif kind == 'froid':
         img = hexc('e6eaf0') * (1 - g) + hexc('d4dbe4') * g
+    elif kind == 'crepuscule':
+        img = hexc('f4d2b2') * (1 - g) + hexc('fbf0e4') * g
     elif kind == 'souvenir':
         img = hexc('f6eddf') * (1 - g) + hexc('efe3cf') * g
     elif kind == 'halo':
@@ -80,7 +82,7 @@ def fond(kind, H, W, S):
 
 
 TEINTES = {'nuit': (0.97, 0.98, 1.0), 'matin': (1.01, 1.0, 0.98), 'souvenir': (1.02, 0.99, 0.94), 'halo': (1.01, 1.0, 0.98),
-           'froid': (0.97, 0.985, 1.01)}
+           'froid': (0.97, 0.985, 1.01), 'crepuscule': (1.03, 0.99, 0.95)}
 DESATURE = {'souvenir': 0.3, 'froid': 0.2}   # part de gris mêlée aux couleurs
 
 

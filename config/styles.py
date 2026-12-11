@@ -10,6 +10,9 @@ puis : python 04_aquarelle/rendus.py $S $D ; montage avec le suffixe du style (S
 
 Validés : aquarelle (1re histoire), coreen et encre (test de styles du 2026-12-11).
 En essai, pas encore validés : semi, realiste.
+Le trait reste simple (peu de lignes, ni hachures ni aplats) : l'effet encre vient du rendu peint par le code.
+Ne pas mettre de mots de couleur (« dark », « black », « crimson »…) dans les prompts du trait : ils poussent l'IA
+à remplir ou colorier. Les couleurs vont seulement dans la palette de la bible.
 """
 
 FERME = (" Pure black lines on a pure white background: no grey, no color, no shading, no hatching, nothing filled "
@@ -35,8 +38,13 @@ STYLES = {
               "fond='neon' pour le dégradé rose-bleu à rectangles « glitch ».")),
     'encre': dict(
         valide=True, rendu='encre', suffixe='_encre.png',
-        trait=("Expressive brush-pen ink drawing: loose, energetic black lines of varying thickness, slightly rough "
-               "edges, a few small ink splatter dots, realistic proportions." + FERME),
+        trait=("Clean, simple webtoon line art with a brush-pen feel: smooth black outlines of slightly varying "
+               "thickness, realistic proportions, drawn with as few lines as possible. Faces drawn with a handful of "
+               "strokes, hair drawn as a few large locks (outlines only), clothes with only the main folds. No "
+               "hatching, no cross-hatching, no shading strokes, no texture, no ink splatter, no grey, no color, "
+               "nothing filled in black. Pure black lines on a pure white background, like a coloring book page: "
+               "every area inside the outlines stays white, the colors are painted later. Every shape is a closed "
+               "outline so it can be filled with color."),
         note=("Encre + aquarelle : lavis libres aux bords marqués, palette chaude limitée (orange, rouille, sauge), "
               "taches et éclaboussures (taches=0 pour les retirer), bas du sujet fondu dans le papier (fondu_bas=False "
               "pour le garder). Les contours de ce trait restent souvent ouverts : vêtements à poser avec polys.")),

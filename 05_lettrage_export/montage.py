@@ -162,8 +162,13 @@ def draw_item(img, it, box):
         bw, bh = tw + 36, th + 26; cx = min(max(cx, bw / 2 + 10), W - bw / 2 - 10)
         d.rectangle((cx - bw / 2, cy - bh / 2, cx + bw / 2, cy + bh / 2), fill=WHITE, outline=INK, width=2)
         dtext(d, cx, cy, ls, f, INK, 5)
-    elif k == 'narr_free':
-        f = fnt(F_NAR, 27); dtext(d, cx, cy, lines_of(it['txt']), f, o.get('fill', INK), 8)
+    elif k == 'narr_free':                     # police='titre' : écriture gravée (Cinzel), ex. un document officiel
+        if o.get('police') == 'titre':
+            f = ImageFont.truetype(F_TIT, o.get('size', 24))
+            try: f.set_variation_by_axes([o.get('graisse', 500)])
+            except Exception: pass
+        else: f = fnt(F_NAR, o.get('size', 27))
+        dtext(d, cx, cy, lines_of(it['txt']), f, o.get('fill', INK), 8)
     elif k == 'sfx':
         f = fnt(F_SFX, o['size']); t = it['txt']
         tw = int(d.textlength(t, font=f)) + 40; th = int(o['size'] * 1.5)

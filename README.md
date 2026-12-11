@@ -64,7 +64,10 @@ gcloud. En cas de quota (429), l'outil passe d'une région à l'autre (`VERTEX_L
 
 ```bash
 S=data/<histoire>/ch1/storyboard.py; D=data/<histoire>/ch1
-python 01_trait/generer_cases.py $S $D/gen [c01 c02 ...]     # trait de chaque case (cadre dessiné retiré)
+python 01_trait/generer_cases.py $S $D/gen [c01 c02 ...]     # trait de chaque case (cadre dessiné retiré), contrôlé
+                                                             # par controle.py (couleur, aplats, trop de traits) et redemandé
+python chaine.py $S $D                                       # en même temps : chaque case avance dès qu'elle est prête
+                                                             # (encrage, guide, peinture), sans attendre les autres
 python 01_trait/recadrer.py $D/gen/c10.png --cadre --marges  # à la main si un cadre ou des marges restent
 cd $D && MAP=map.txt OUT_DIR=lineart ESR_MODEL=animevideov3 python ../../../02_upscale_nb/proc_simple.py; cd -
                                                              # map.txt : une ligne « c01 gen/c01.png » par case
@@ -90,7 +93,7 @@ Le vocabulaire est dans `config/styles.py` (texte du trait à mettre dans la bib
 |---|---|---|
 | `aquarelle` | coloriage très simple | aquarelle douce, lavis d'ambiance par case (`auto.py`) |
 | `coreen` | webtoon numérique net, mèches franches | aplats, ombres franches (cel), reflets brillants, joues rosées, lumière de contour, fond d'ambiance ou `fond='neon'` |
-| `encre` | encre au pinceau, traits libres | aquarelle poussée, palette chaude limitée, taches et éclaboussures, bas fondu dans le papier |
+| `encre` | trait simple façon feutre pinceau, peu de lignes | aquarelle poussée, palette limitée selon l'ambiance (chaude, crépuscule, nuit, souvenir), taches et éclaboussures (jamais sur les visages ni dans les trous du fond), bas fondu dans le papier |
 
 `semi` (semi-réaliste) et `realiste` (peinture sans trait) existent aussi, en essai. Le volume vient de la forme des
 zones : chaque zone est « gonflée » selon sa distance au bord, puis éclairée depuis le haut à gauche.
@@ -103,7 +106,9 @@ python 05_lettrage_export/montage.py $S $D/rendu $D/export ch1 _coreen.png
 ```
 
 Réglages par case dans le storyboard (avec `corriger`) : `joues=[(x, y, r)]` (rougeurs, en fractions),
-`lumiere=(lx, ly, lz)`, `fond` (ambiance), `taches=0` et `fondu_bas=False` pour l'encre. Une matière `cou`
+`lumiere=(lx, ly, lz)`, `fond` (ambiance), `taches=0`, `fondu_bas=False` et `rampe` (palette d'ambiance) pour l'encre,
+`traits_couleur=[('hex', [[(x, y), ...]])]` pour colorer un trait (ex. une coulée de sang dessinée en trait plein).
+Au montage, `NF(..., police='titre')` écrit un texte gravé (document officiel). Une matière `cou`
 (couleur de la peau, posée avec `pts`) reçoit l'ombre du menton. Les contours ouverts (fréquents à l'encre) se
 complètent avec `polys`.
 

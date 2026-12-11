@@ -116,8 +116,17 @@ def trait(img, L, S, couleur=None, alpha=1.0, flou=None, local=None):
     if local is not None:
         col = cv2.GaussianBlur(img, (0, 0), 3) * local
     else:
-        col = np.array(couleur, np.float32)
+        col = np.array(couleur, np.float32)            # une couleur, ou une image de couleurs (couleur_traits)
     return img * (1 - a) + col * a
+
+
+def couleur_traits(c, H, W, base):
+    """Couleur du trait pixel par pixel : base partout, sauf dans les polygones de traits_couleur=[(hex, [[(x, y)...]])]
+    (ex. une coulée de sang dessinée en trait plein, à mettre en rouge)."""
+    col = np.empty((H, W, 3), np.float32); col[:] = base
+    for hx, polys in c.get('traits_couleur', []):
+        col[WC.poly_mask(H, W, polys)] = hexc(hx)
+    return col
 
 
 def ecran(a, b): return 255 - (255 - a) * (255 - b) / 255
@@ -253,10 +262,18 @@ def r_realiste(r, c, tune):
 
 # ------------------------------------------------------------------ encre + aquarelle
 RAMPE = [(0.0, '1f1a19'), (0.30, '6e3424'), (0.55, 'c8703f'), (0.78, 'ecc9a5'), (1.0, 'f8f2e7')]
+# encre : palette limitée selon l'ambiance de la case (champ rampe, sinon d'après fond) + couleurs des taches
+RAMPES = {'chaude': RAMPE,
+          'crepuscule': [(0.0, '2a1620'), (0.30, '7a2e2a'), (0.55, 'd9743a'), (0.78, 'f2c08f'), (1.0, 'fbefdf')],
+          'nuit': [(0.0, '14151f'), (0.30, '2e3550'), (0.55, '5a6f94'), (0.78, 'b9c3d8'), (1.0, 'eef1f7')],
+          'souvenir': [(0.0, '2b2420'), (0.30, '6b5040'), (0.55, 'b08d6c'), (0.78, 'e3cfb4'), (1.0, 'f8f1e6')]}
+TACHES = {'chaude': ['d9692f', 'b5452a', '8fa58a'], 'crepuscule': ['e07a3a', 'b5452a', 'c9877a'],
+          'nuit': ['4d5f8a', '2f3a5c', '8a9ab8'], 'souvenir': ['c89a6a', '9a6b4a', 'a9b59a']}
+AMB_RAMPE = {'nuit': 'nuit', 'souvenir': 'souvenir', 'crepuscule': 'crepuscule'}
 
 
-def rampe(lum):
-    xs = [p for p, _ in RAMPE]; cs = np.array([hexc(h) for _, h in RAMPE])
+def rampe(lum, pts=RAMPE):
+    xs = [p for p, _ in pts]; cs = np.array([hexc(h) for _, h in pts])
     return np.stack([np.interp(lum, xs, cs[:, k]) for k in range(3)], -1).astype(np.float32)
 
 
@@ -281,22 +298,39 @@ def r_encre(r, c, tune):
     img = auto.aquarelle(r, c, t2).astype(np.float32)
     perso = ~isbg
     lum = (img @ np.array([0.299, 0.587, 0.114], np.float32)) / 255
-    img[perso] = img[perso] * 0.5 + rampe(lum[perso]) * 0.5                     # palette chaude limitée
+    amb = c.get('rampe') or AMB_RAMPE.get(c.get('fond'), 'chaude')
+    mix = c.get('mix_rampe', 0.5)
+    img[perso] = img[perso] * (1 - mix) + rampe(lum[perso], RAMPES[amb]) * mix  # palette limitée (chaude par défaut)
     rng = np.random.default_rng(11)
-    COUL = [hexc('d9692f'), hexc('b5452a'), hexc('8fa58a')]
+    COUL = [hexc(h) for h in TACHES[amb]]
     dist = ndi.distance_transform_edt(~perso)
     ys, xs = np.nonzero(perso); cx0, cy0 = xs.mean(), ys.mean()
-    fondm = isbg.astype(np.float32)
+    lab, _ = ndi.label(isbg)                                                     # fond « ouvert » : relié au bord de l'image, ou grand
+    taille = np.bincount(lab.ravel())                                            # (un trou de fond entre bras et buste n'en est pas)
+    garder = taille >= 0.02 * H * W
+    garder[np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))] = True; garder[0] = False
+    ouvert = garder[lab]
+    fondm = ouvert.astype(np.float32)                                            # taches et coulures : fond ouvert seulement
     nt = c.get('taches', 1)
     for _ in range(int(8 * nt)):                                                 # grandes taches derrière
         ang = rng.uniform(-np.pi, np.pi); rr = rng.uniform(0.25, 0.42) * S
         tache(img, cx0 + rr * np.cos(ang) * 0.9, cy0 + rr * np.sin(ang) * 0.8, rng.uniform(0.04, 0.08) * S,
               COUL[rng.choice(3, p=[0.5, 0.35, 0.15])], rng.uniform(0.35, 0.55), rng, seul=fondm)
     pts = np.argwhere((dist > 0) & (dist < 0.12 * S))
-    for _ in range(int(170 * nt)):                                               # éclaboussures
+    visage0 = masque(r['M'], r['mats'], 'peau', 'cou', 'yeux', 'levres')
+    visage = ndi.binary_dilation(visage0, iterations=max(2, int(S * 0.01)))
+    hors_visage = (~visage).astype(np.float32)                                   # pas de taches sur les visages
+    dvis = ndi.distance_transform_edt(~visage0) if visage0.any() else np.full((H, W), np.inf)
+    n_trous = 0
+    for _ in range(int(170 * nt) if len(pts) else 0):                            # éclaboussures
         y, x = pts[rng.integers(len(pts))]
-        tache(img, x, y, S * 0.003 * (1 + 7 * rng.random() ** 3), COUL[rng.choice(3, p=[0.45, 0.35, 0.2])],
-              rng.uniform(0.5, 0.8), rng)
+        rad = S * 0.003 * (1 + 7 * rng.random() ** 3)
+        col = COUL[rng.choice(3, p=[0.45, 0.35, 0.2])]
+        al = rng.uniform(0.5, 0.8)
+        if not ouvert[y, x]: al = 0.0; n_trous += 1                              # dans un trou du fond : rien
+        elif dvis[y, x] < 1.4 * rad + S * 0.01: al = 0.0                        # trop près d'un visage : rien (même tirage, le reste ne bouge pas)
+        tache(img, x, y, rad, col, al, rng, seul=hors_visage)
+    if n_trous: print(c['id'], 'éclaboussures retirées dans des trous du fond :', n_trous, flush=True)
     bords = np.argwhere(isbg & (dist > 0.02 * S) & (dist < 0.08 * S))
     for _ in range(int(4 * nt) if len(bords) else 0):                            # coulures, dans le fond seulement
         y, x = bords[rng.integers(len(bords))]; w = rng.uniform(0.003, 0.006) * S
@@ -310,7 +344,7 @@ def r_encre(r, c, tune):
     bas = smoothstep(0.90, 0.93, bord)                                           # bas arrêté net, bord irrégulier
     garde = np.where(isbg, 1.0, 1 - bas).astype(np.float32)[..., None]
     if c.get('fondu_bas', True): img = img * garde + papier * (1 - garde)
-    img = trait(img, L, S, couleur=(22, 18, 20), alpha=0.9, flou=0.7)             # encre noire franche
+    img = trait(img, L, S, couleur=couleur_traits(c, H, W, (22, 18, 20)), alpha=0.9, flou=0.7)  # encre noire franche
     return np.clip(img, 0, 255).astype(np.uint8)
 
 
@@ -356,5 +390,7 @@ if __name__ == '__main__':
         r = nettoyer_blancs(auto.matieres(c, D, palette, tune))
         out = RENDUS[style](r, c, tune)
         os.makedirs(os.path.join(D, 'rendu'), exist_ok=True)
-        Image.fromarray(out).save(os.path.join(D, 'rendu', f"{c['id']}_{style}.png"))
+        dest = os.path.join(D, 'rendu', f"{c['id']}_{style}.png")
+        tmp = f'{dest}.{os.getpid()}.tmp.png'                      # nom propre au processus : deux rendus en même temps
+        Image.fromarray(out).save(tmp); os.replace(tmp, dest)      # ne se marchent pas dessus ; jamais à moitié écrit
         print(c['id'], style, 'ok', out.shape, 'zones', r['n'] - 1, 'recalage', round(r['cc'], 2), flush=True)
